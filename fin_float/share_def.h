@@ -60,7 +60,7 @@ typedef struct
     int show_target_count;              //要显示的标的数量,不保存,读写时计算
 }AllSettings;
 
-#define SOFT_VERSION    "V1.0.0"
+#define SOFT_VERSION    "V1.0.1"
 
 //定义要悬停显示的标的信息
 typedef struct{
