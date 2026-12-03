@@ -39,7 +39,7 @@
 
   2 -> 解压下载好的压缩包，双击 **`fin-float`** 运行
 
-  3 -> 双击屏幕中显示的小斜杠打开设置界面
+  3 -> 双击屏幕中显示的小斜杠打开设置界面(或通过托盘图标右键菜单打开设置)
 <br/><img width="12" height="21" alt="image" src="https://github.com/user-attachments/assets/148a28fd-c132-440e-ae5b-266dc9240608" />
 
   4 -> 添加监视标的，配置喜好后保存即可
