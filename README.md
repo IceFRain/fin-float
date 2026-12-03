@@ -10,7 +10,8 @@
 支持精简图形或纯数字模式，不占用宝贵的屏幕空间
 
 * **图形显示模式预览**
-  <br/><img width="23" height="21" alt="image" src="https://github.com/user-attachments/assets/29cbaf5b-6abe-4a5d-b5a2-dfbe66615afb" />
+  <br/><img width="22" height="24" alt="image" src="https://github.com/user-attachments/assets/7b71cccd-425c-410e-95f8-dc79313f8e19" />
+
   说明: <横线>:昨收价, 左半段为今开、右半段为现价, 竖线为今日最高价到最低价 [颜色可配置, 默认红涨绿跌]
 
 * **数字显示模式预览**
@@ -19,11 +20,11 @@
 
 ### 悬停显示详情
 支持悬停显示标的详情
-<br/><img width="91" height="94" alt="image" src="https://github.com/user-attachments/assets/b1590718-bc3e-4371-b570-4a076ccc2c6b" />
+<br/><img width="89" height="95" alt="image" src="https://github.com/user-attachments/assets/374605ed-d821-4e6b-b633-64f60edb38f6" />
 
 ### 简易配置
 简单配置后即可开始使用
-<br/><img width="703" height="552" alt="image" src="https://github.com/user-attachments/assets/bebd26e8-e08e-43de-8e5d-8526bcb5c6ec" />
+<br/><img width="701" height="552" alt="image" src="https://github.com/user-attachments/assets/e72f642a-7fa0-49cc-b029-7cf33084175c" />
 
 ---
 
