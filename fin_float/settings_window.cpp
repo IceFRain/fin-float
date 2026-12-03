@@ -1,5 +1,6 @@
 #include "settings_window.h"
 #include "ui_settings_window.h"
+#include <QRegExpValidator>
 
 /**
   * @brief 构造函数
@@ -56,6 +57,10 @@ SettingsWindow::SettingsWindow(QWidget *parent) :
 
     //读取配置文件
     read_settings_from_file();
+
+    //老板键只接受单个字母或数字
+    ui->lineEdit_show_boss_key->setValidator(new QRegExpValidator(QRegExp("[A-Za-z0-9]"),this));
+    ui->lineEdit_show_boss_key->setMaxLength(1);
 }
 
 /**
@@ -122,6 +127,20 @@ void SettingsWindow::read_settings_from_file()
     m_settings.show.block_width = show["block_width"].toInt(11);
     m_settings.show.block_height = show["block_height"].toInt(20);
     m_settings.show.update_interval = show["update_interval"].toInt(5);
+    //新增项给默认值,兼容旧配置文件:缺少这些键时保持原有显示行为
+    m_settings.show.visible = show["visible"].toInt(1);
+    m_settings.show.save_position = show["save_position"].toInt(0);
+    m_settings.show.pos_x = show["pos_x"].toInt(0);
+    m_settings.show.pos_y = show["pos_y"].toInt(0);
+    QString boss_key = show["boss_key"].toString("E").trimmed();
+    m_settings.show.boss_key = boss_key.isEmpty() ? 'E' : boss_key.at(0).toLatin1();
+    //图形显示相关,旧配置缺少这些键时沿用改动前的默认颜色和范围
+    m_settings.show.min_price_range = show["min_price_range"].toDouble(0.01);
+    m_settings.show.prev_close_color = QColor(show["prev_close_color"].toString("#ffbababa"));
+    m_settings.show.up_color = QColor(show["up_color"].toString("#fff08080"));
+    m_settings.show.down_color = QColor(show["down_color"].toString("#ff90ee90"));
+    //涨跌对比基准,旧配置默认按昨收比较
+    m_settings.show.compare_base = show["compare_base"].toInt(COMPARE_TO_PREV_CLOSE);
 
     //标的组
     m_settings.target.clear();
@@ -163,6 +182,16 @@ void SettingsWindow::save_settings_to_file()
     m_settings.show.block_width = ui->spinBox_show_block_width->value();
     m_settings.show.block_height = ui->spinBox_show_block_height->value();
     m_settings.show.update_interval = ui->spinBox_update_interval->value();
+    //悬浮窗显示与位置记忆
+    m_settings.show.visible = ui->checkBox_show_visible->isChecked() ? 1 : 0;
+    m_settings.show.save_position = ui->checkBox_show_save_position->isChecked() ? 1 : 0;
+    QString boss_key = ui->lineEdit_show_boss_key->text().trimmed().toUpper();
+    m_settings.show.boss_key = boss_key.isEmpty() ? 'E' : boss_key.at(0).toLatin1();
+    m_settings.show.min_price_range = ui->spinBox_show_min_price_range->value()/100.0;
+    m_settings.show.prev_close_color = ui->btn_show_prev_close_color->color();
+    m_settings.show.up_color = ui->btn_show_up_color->color();
+    m_settings.show.down_color = ui->btn_show_down_color->color();
+    m_settings.show.compare_base = ui->comboBox_show_compare_base->currentIndex();
     //读取标的列表
     m_settings.target.clear();
     m_settings.show_target_count = 0;
@@ -192,6 +221,16 @@ void SettingsWindow::save_settings_to_file()
     show["block_width"]    = m_settings.show.block_width;
     show["block_height"]   = m_settings.show.block_height;
     show["update_interval"]   = m_settings.show.update_interval;
+    show["visible"]        = m_settings.show.visible;
+    show["save_position"]  = m_settings.show.save_position;
+    show["pos_x"]          = m_settings.show.pos_x;
+    show["pos_y"]          = m_settings.show.pos_y;
+    show["boss_key"]       = QString(QChar(m_settings.show.boss_key));
+    show["min_price_range"] = m_settings.show.min_price_range;
+    show["prev_close_color"] = m_settings.show.prev_close_color.name(QColor::HexArgb);
+    show["up_color"]       = m_settings.show.up_color.name(QColor::HexArgb);
+    show["down_color"]     = m_settings.show.down_color.name(QColor::HexArgb);
+    show["compare_base"]   = m_settings.show.compare_base;
 
     //标的部分
     QJsonArray targetArray;
@@ -412,6 +451,30 @@ void SettingsWindow::closeEvent(QCloseEvent *event)
         }else if(m_settings.show.update_interval != ui->spinBox_update_interval->value())
         {
             changed_flag = 1;
+        }else if(m_settings.show.visible != (ui->checkBox_show_visible->isChecked() ? 1 : 0))
+        {
+            changed_flag = 1;
+        }else if(m_settings.show.save_position != (ui->checkBox_show_save_position->isChecked() ? 1 : 0))
+        {
+            changed_flag = 1;
+        }else if(QString(QChar(m_settings.show.boss_key)).toUpper() != ui->lineEdit_show_boss_key->text().trimmed().toUpper())
+        {
+            changed_flag = 1;
+        }else if(m_settings.show.min_price_range != ui->spinBox_show_min_price_range->value()/100.0)
+        {
+            changed_flag = 1;
+        }else if(m_settings.show.prev_close_color != ui->btn_show_prev_close_color->color())
+        {
+            changed_flag = 1;
+        }else if(m_settings.show.up_color != ui->btn_show_up_color->color())
+        {
+            changed_flag = 1;
+        }else if(m_settings.show.down_color != ui->btn_show_down_color->color())
+        {
+            changed_flag = 1;
+        }else if(m_settings.show.compare_base != ui->comboBox_show_compare_base->currentIndex())
+        {
+            changed_flag = 1;
         }
     }
 
@@ -453,12 +516,16 @@ void SettingsWindow::init_ui_by_settings()
     ui->comboBox_show_api->clear();
     ui->comboBox_show_api->addItem("sina",API_SINA);
     ui->comboBox_show_api->addItem("east",API_EAST);
+    ui->comboBox_show_api->addItem("tencent",API_TENCENT);
     ui->comboBox_show_orientation->clear();
     ui->comboBox_show_orientation->addItem("横向",ORIENTATION_H);
     ui->comboBox_show_orientation->addItem("纵向",ORIENTATION_V);
     ui->comboBox_show_mode->clear();
     ui->comboBox_show_mode->addItem("图形",MODE_GRAPHICAL);
     ui->comboBox_show_mode->addItem("数字",MODE_NUMERIC);
+    ui->comboBox_show_compare_base->clear();
+    ui->comboBox_show_compare_base->addItem("昨收",COMPARE_TO_PREV_CLOSE);
+    ui->comboBox_show_compare_base->addItem("今开",COMPARE_TO_OPEN);
     //字体设置项
     QFontDatabase fontDatabase;
     QStringList families = fontDatabase.families();
@@ -474,6 +541,7 @@ void SettingsWindow::init_ui_by_settings()
     ui->comboBox_show_api->setCurrentIndex(m_settings.show.api);
     ui->comboBox_show_orientation->setCurrentIndex(m_settings.show.orientation);
     ui->comboBox_show_mode->setCurrentIndex(m_settings.show.mode);
+    ui->comboBox_show_compare_base->setCurrentIndex(m_settings.show.compare_base);
     ui->spinBox_show_line_width->setValue(m_settings.show.line_width);
     ui->checkBox_show_on_hover->setChecked(m_settings.show.show_on_hover);
     ui->comboBox_font_family->setCurrentText(m_settings.show.font_family);
@@ -481,6 +549,13 @@ void SettingsWindow::init_ui_by_settings()
     ui->spinBox_show_block_width->setValue(m_settings.show.block_width);
     ui->spinBox_show_block_height->setValue(m_settings.show.block_height);
     ui->spinBox_update_interval->setValue(m_settings.show.update_interval);
+    ui->checkBox_show_visible->setChecked(m_settings.show.visible != 0);
+    ui->checkBox_show_save_position->setChecked(m_settings.show.save_position != 0);
+    ui->lineEdit_show_boss_key->setText(QString(QChar(m_settings.show.boss_key)).toUpper());
+    ui->spinBox_show_min_price_range->setValue(m_settings.show.min_price_range*100.0);
+    ui->btn_show_prev_close_color->set_color(m_settings.show.prev_close_color);
+    ui->btn_show_up_color->set_color(m_settings.show.up_color);
+    ui->btn_show_down_color->set_color(m_settings.show.down_color);
 
     //填充标的数据
     ui->treeWidget_target->clear();
@@ -496,3 +571,52 @@ void SettingsWindow::init_ui_by_settings()
         item->setFlags(item->flags() | Qt::ItemIsEditable);
     }
 }
+
+/**
+  * @brief 保存悬浮窗位置到配置文件
+  * @param x:悬浮窗左上角x
+  * @param y:悬浮窗左上角y
+  * @retval 无
+  */
+void SettingsWindow::save_float_position(int x,int y)
+{
+    //未开启位置记忆时不写盘
+    if(!m_settings.show.save_position)
+    {
+        return;
+    }
+
+    m_settings.show.pos_x = x;
+    m_settings.show.pos_y = y;
+
+    //只更新配置文件中的位置字段,避免把界面上尚未保存的修改一并写入
+    QFile file("settings.json");
+    if (!file.open(QIODevice::ReadOnly))
+    {
+        qDebug() << "settings.json open failed, skip saving float position";
+        return;
+    }
+    QJsonParseError error;
+    QJsonDocument doc = QJsonDocument::fromJson(file.readAll(), &error);
+    file.close();
+    if (error.error != QJsonParseError::NoError)
+    {
+        qDebug() << "JSON parse failed:" << error.errorString() << ", skip saving float position";
+        return;
+    }
+
+    QJsonObject root = doc.object();
+    QJsonObject show = root["show"].toObject();
+    show["pos_x"] = x;
+    show["pos_y"] = y;
+    root["show"] = show;
+
+    if (!file.open(QIODevice::WriteOnly))
+    {
+        qDebug() << "settings.json save failed, skip saving float position";
+        return;
+    }
+    file.write(QJsonDocument(root).toJson());
+    file.close();
+}
+

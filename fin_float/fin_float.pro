@@ -20,6 +20,8 @@ SOURCES += \
     api_east.cpp \
     api_poller.cpp \
     api_sina.cpp \
+    color_picker_button.cpp \
+    api_tencent.cpp \
     main.cpp \
     fin_float.cpp \
     settings_window.cpp
@@ -29,6 +31,8 @@ HEADERS += \
     api_east.h \
     api_poller.h \
     api_sina.h \
+    color_picker_button.h \
+    api_tencent.h \
     fin_float.h \
     settings_window.h \
     share_def.h
@@ -36,6 +40,9 @@ HEADERS += \
 FORMS += \
     fin_float.ui \
     settings_window.ui
+
+RESOURCES += \
+    icons.qrc
 
 # Default rules for deployment.
 qnx: target.path = /tmp/$${TARGET}/bin

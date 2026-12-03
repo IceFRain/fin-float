@@ -28,6 +28,8 @@ public:
     void save_settings_to_file(void);
     //设置指定序号标的名称
     void set_name(uint32_t index);
+    //保存悬浮窗位置到配置文件,仅更新位置字段
+    void save_float_position(int x,int y);
 
 public slots:
     //设置保存按钮点击槽

@@ -58,6 +58,7 @@ int ApiEast::handle_reply(APIGetInfo &get_info, QNetworkReply *reply)
                         get_info.info.current_price = dataObj["f43"].toInt()/100.0;
                         get_info.info.today_high = dataObj["f44"].toInt()/100.0;
                         get_info.info.today_low = dataObj["f45"].toInt()/100.0;
+                        get_info.info.open = dataObj["f46"].toInt()/100.0;
                         get_info.info.prev_close = dataObj["f60"].toInt()/100.0;
                     break;
                     //SZ_ETF
@@ -68,6 +69,7 @@ int ApiEast::handle_reply(APIGetInfo &get_info, QNetworkReply *reply)
                         get_info.info.current_price = dataObj["f43"].toInt()/1000.0;
                         get_info.info.today_high = dataObj["f44"].toInt()/1000.0;
                         get_info.info.today_low = dataObj["f45"].toInt()/1000.0;
+                        get_info.info.open = dataObj["f46"].toInt()/1000.0;
                         get_info.info.prev_close = dataObj["f60"].toInt()/1000.0;
                     break;
                 }
@@ -78,6 +80,7 @@ int ApiEast::handle_reply(APIGetInfo &get_info, QNetworkReply *reply)
                 get_info.info.current_price = dataObj["f43"].toInt()/1000.0;
                 get_info.info.today_high = dataObj["f44"].toInt()/1000.0;
                 get_info.info.today_low = dataObj["f45"].toInt()/1000.0;
+                get_info.info.open = dataObj["f46"].toInt()/1000.0;
                 get_info.info.prev_close = dataObj["f60"].toInt()/1000.0;
             }
             //保存名称,如果是ETF/LOF,删除从ETF/LOF开始的字样
@@ -149,7 +152,7 @@ int ApiEast::get_current_info(APIGetInfo &get_info, QNetworkAccessManager *manag
     {
         url_str = url_str + "105." + code;
     }
-    url_str = url_str + "&fields=f43,f44,f45,f58,f60";
+    url_str = url_str + "&fields=f43,f44,f45,f46,f58,f60";
 
     QUrl url(url_str);
     QNetworkRequest request(url);

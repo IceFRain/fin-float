@@ -79,6 +79,9 @@
             <property name="minimum">
              <number>5</number>
             </property>
+            <property name="maximum">
+             <number>200</number>
+            </property>
            </widget>
           </item>
           <item row="1" column="0">
@@ -133,6 +136,9 @@
            <widget class="QSpinBox" name="spinBox_show_block_height">
             <property name="minimum">
              <number>5</number>
+            </property>
+            <property name="maximum">
+             <number>200</number>
             </property>
            </widget>
           </item>
@@ -196,6 +202,131 @@
           </item>
           <item row="3" column="4" colspan="2">
            <widget class="QComboBox" name="comboBox_font_point_size"/>
+          </item>
+          <item row="4" column="0" colspan="2">
+           <widget class="QCheckBox" name="checkBox_show_visible">
+            <property name="toolTip">
+             <string>取消勾选后悬浮窗隐藏,可用老板键重新显示</string>
+            </property>
+            <property name="text">
+             <string>显示悬浮窗</string>
+            </property>
+           </widget>
+          </item>
+          <item row="4" column="2" colspan="2">
+           <widget class="QCheckBox" name="checkBox_show_save_position">
+            <property name="toolTip">
+             <string>退出时记录悬浮窗位置,下次启动恢复</string>
+            </property>
+            <property name="text">
+             <string>保存显示位置</string>
+            </property>
+           </widget>
+          </item>
+          <item row="4" column="4">
+           <widget class="QLabel" name="label_show_boss_key">
+            <property name="text">
+             <string>老板键: Alt +</string>
+            </property>
+           </widget>
+          </item>
+          <item row="4" column="5">
+           <widget class="QLineEdit" name="lineEdit_show_boss_key">
+            <property name="maximumSize">
+             <size>
+              <width>50</width>
+              <height>16777215</height>
+             </size>
+            </property>
+            <property name="toolTip">
+             <string>仅支持单个字母或数字,用于显示/隐藏悬浮窗</string>
+            </property>
+            <property name="maxLength">
+             <number>1</number>
+            </property>
+            <property name="alignment">
+             <set>Qt::AlignCenter</set>
+            </property>
+           </widget>
+          </item>
+          <item row="5" column="0">
+           <widget class="QLabel" name="label_show_prev_close_color">
+            <property name="text">
+             <string>昨收/字体色:</string>
+            </property>
+           </widget>
+          </item>
+          <item row="5" column="1">
+           <widget class="ColorPickerButton" name="btn_show_prev_close_color">
+            <property name="toolTip">
+             <string>昨收线颜色,数字模式下同时作为文字颜色</string>
+            </property>
+           </widget>
+          </item>
+          <item row="5" column="2">
+           <widget class="QLabel" name="label_show_up_color">
+            <property name="text">
+             <string>上涨色:</string>
+            </property>
+           </widget>
+          </item>
+          <item row="5" column="3">
+           <widget class="ColorPickerButton" name="btn_show_up_color">
+            <property name="toolTip">
+             <string>现价高于昨收时的线条颜色</string>
+            </property>
+           </widget>
+          </item>
+          <item row="5" column="4">
+           <widget class="QLabel" name="label_show_down_color">
+            <property name="text">
+             <string>下跌色:</string>
+            </property>
+           </widget>
+          </item>
+          <item row="5" column="5">
+           <widget class="ColorPickerButton" name="btn_show_down_color">
+            <property name="toolTip">
+             <string>现价低于昨收时的线条颜色</string>
+            </property>
+           </widget>
+          </item>
+          <item row="6" column="0">
+           <widget class="QLabel" name="label_show_min_price_range">
+            <property name="text">
+             <string>最小波动范围:</string>
+            </property>
+           </widget>
+          </item>
+          <item row="6" column="1">
+           <widget class="QDoubleSpinBox" name="spinBox_show_min_price_range">
+            <property name="toolTip">
+             <string>图形模式显示的最小价格范围,波动更小时按此范围展开</string>
+            </property>
+            <property name="suffix">
+             <string>%</string>
+            </property>
+            <property name="decimals">
+             <number>1</number>
+            </property>
+            <property name="singleStep">
+             <double>0.500000000000000</double>
+            </property>
+           </widget>
+          </item>
+          <item row="6" column="2">
+           <widget class="QLabel" name="label_show_compare_base">
+            <property name="text">
+             <string>涨跌对比:</string>
+            </property>
+           </widget>
+          </item>
+          <item row="6" column="3">
+           <widget class="QComboBox" name="comboBox_show_compare_base">
+            <property name="toolTip">
+             <string>决定现价线条涨跌颜色的对比价</string>
+            </property>
+           </widget>
           </item>
          </layout>
         </widget>
@@ -390,6 +521,13 @@
    </item>
   </layout>
  </widget>
+ <customwidgets>
+  <customwidget>
+   <class>ColorPickerButton</class>
+   <extends>QPushButton</extends>
+   <header>color_picker_button.h</header>
+  </customwidget>
+ </customwidgets>
  <resources/>
  <connections/>
 </ui>

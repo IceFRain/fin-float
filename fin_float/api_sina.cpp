@@ -85,6 +85,7 @@ int ApiSina::handle_reply(APIGetInfo &get_info, QNetworkReply *reply)
     if (fields.size() >= 6)
     {
         get_info.info.name = fields[0];
+        get_info.info.open = fields[1].toDouble();
         get_info.info.prev_close = fields[2].toDouble();
         get_info.info.current_price = fields[3].toDouble();
         get_info.info.today_high = fields[4].toDouble();

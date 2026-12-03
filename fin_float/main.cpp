@@ -129,6 +129,7 @@ int main(int argc, char *argv[])
     a.setQuitOnLastWindowClosed(false);
 
     FinFloat w;
-    w.show();
+    //退出前按配置记录悬浮窗位置,须在设置下发之后连接
+    QObject::connect(&a,&QCoreApplication::aboutToQuit,&w,&FinFloat::save_position_on_quit);
     return a.exec();
 }

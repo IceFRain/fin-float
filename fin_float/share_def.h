@@ -4,6 +4,7 @@
 #include <QDebug>
 #include <QString>
 #include <QVector>
+#include <QColor>
 #include <QJsonDocument>
 #include <QJsonObject>
 #include <QJsonArray>
@@ -12,11 +13,13 @@
 #include <QUrl>
 
 //API类型
-enum DATA_API{API_SINA,API_EAST,API_TOTAL_NUM};
+enum DATA_API{API_SINA,API_EAST,API_TENCENT,API_TOTAL_NUM};
 //显示横纵向
 enum SHOW_ORIENTATION{ORIENTATION_H,ORIENTATION_V};
 //显示模式
 enum SHOW_MODE{MODE_GRAPHICAL,MODE_NUMERIC};
+//涨跌颜色对比基准
+enum COMPARE_BASE{COMPARE_TO_PREV_CLOSE,COMPARE_TO_OPEN};
 
 //显示设置项结构体
 typedef struct
@@ -31,6 +34,16 @@ typedef struct
     short block_width;                  //显示块宽度
     short block_height;                 //显示块高度
     int update_interval;                //刷新间隔
+    short visible;                      //是否显示悬浮窗
+    short save_position;                //是否记忆悬浮窗显示位置
+    int pos_x;                          //记忆的悬浮窗位置x,(0,0)表示尚未记录
+    int pos_y;                          //记忆的悬浮窗位置y
+    char boss_key;                      //老板键按键,固定配合Alt使用
+    double min_price_range;             //图形模式最小波动范围,比例值
+    QColor prev_close_color;            //昨收线及数字模式字体颜色
+    QColor up_color;                    //上涨颜色
+    QColor down_color;                  //下跌颜色
+    short compare_base;                 //涨跌颜色对比基准 昨收/今开
 }ShowSettings;
 //标的结构体
 typedef struct
@@ -56,6 +69,7 @@ typedef struct{
     double prev_close;      //昨收
     double today_high;      //今高
     double today_low;       //今低
+    double open;            //今开
     double current_price;   //当前
     double rate;            //幅度
 }ShowTargetInfo;
