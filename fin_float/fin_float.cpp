@@ -35,6 +35,65 @@ static bool is_window_fully_visible(const QPoint &pos,const QSize &size)
 }
 
 /**
+  * @brief 获取虚拟桌面区域(所有显示器几何的并集)
+  * @return 虚拟桌面矩形,无屏幕时返回空矩形
+  */
+static QRect virtual_desktop_geometry()
+{
+    QRect rect;
+    for (QScreen *screen : QGuiApplication::screens())
+    {
+        if (screen)
+        {
+            rect = rect.united(screen->geometry());
+        }
+    }
+    return rect;
+}
+
+/**
+  * @brief 获取窗口所在的显示器
+  * @param window:窗口
+  * @return 窗口中心点所在的显示器,无法判断时返回主显示器
+  */
+static QScreen *window_screen(const QWidget &window)
+{
+    QScreen *screen = QGuiApplication::screenAt(window.frameGeometry().center());
+    if (screen == nullptr)
+    {
+        screen = QGuiApplication::primaryScreen();
+    }
+    return screen;
+}
+
+/**
+  * @brief 把窗口移动到指定显示器的可用区域内居中显示
+  * @param window:窗口
+  * @param screen:目标显示器
+  *
+  * 窗口已完整位于目标显示器内时不做移动,保留用户手动摆放的位置
+  */
+static void move_window_to_screen_center(QWidget &window, QScreen *screen)
+{
+    if (screen == nullptr)
+    {
+        return;
+    }
+
+    QRect geo = screen->availableGeometry();
+    if (geo.contains(window.frameGeometry()))
+    {
+        return;
+    }
+
+    QPoint pos = geo.center() - window.rect().center();
+    //窗口尺寸大于显示器可用区域时,保证左上角不越界
+    pos.setX(qMax(geo.left(), pos.x()));
+    pos.setY(qMax(geo.top(), pos.y()));
+    window.move(pos);
+}
+
+/**
   * @brief 按比例计算显示块内的y坐标
   * @param ratio:价格比例
   * @param block_height:显示块高度
@@ -289,6 +348,8 @@ void FinFloat::update_tray_menu(void)
   */
 void FinFloat::show_settings_window(void)
 {
+    //设置界面跟随悬浮窗所在显示器显示,避免悬浮窗拖到副屏后设置界面仍留在主屏
+    move_window_to_screen_center(m_settings_w, window_screen(*this));
     m_settings_w.showNormal();
     m_settings_w.raise();
     m_settings_w.activateWindow();
@@ -670,14 +731,19 @@ void FinFloat::mouseMoveEvent(QMouseEvent *event)
     {
         //按住左键移动 -> 拖动整个悬浮窗
         QPoint new_pos = event->globalPos() - m_drag_position;
-        //限制不允许拖到负坐标,避免记忆的位置超出屏幕左上边界
-        if(new_pos.x() < 0)
+        //限制在虚拟桌面范围内拖动:副屏可能位于主屏左侧或上方(坐标为负),
+        //因此不能用0作为边界,否则永远拖不到副屏;这里只保证窗口不会被整体拖丢
+        QRect desktop = virtual_desktop_geometry();
+        if (!desktop.isNull())
         {
-            new_pos.setX(0);
-        }
-        if(new_pos.y() < 0)
-        {
-            new_pos.setY(0);
+            //窗口至少保留这么多像素落在桌面内
+            const int keep_pixels = 20;
+            new_pos.setX(qBound(desktop.left() - width() + keep_pixels,
+                                new_pos.x(),
+                                desktop.right() - keep_pixels));
+            new_pos.setY(qBound(desktop.top() - height() + keep_pixels,
+                                new_pos.y(),
+                                desktop.bottom() - keep_pixels));
         }
         move(new_pos);
         event->accept();

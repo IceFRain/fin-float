@@ -12,6 +12,8 @@
 #include <QDesktopServices>
 #include <QUrl>
 
+#define SOFT_VERSION    "V1.0.2"
+
 //API类型
 enum DATA_API{API_SINA,API_EAST,API_TENCENT,API_TOTAL_NUM};
 //显示横纵向
@@ -59,8 +61,6 @@ typedef struct
     QVector<TargetInfo> target;
     int show_target_count;              //要显示的标的数量,不保存,读写时计算
 }AllSettings;
-
-#define SOFT_VERSION    "V1.0.1"
 
 //定义要悬停显示的标的信息
 typedef struct{
